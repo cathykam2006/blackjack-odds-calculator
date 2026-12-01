@@ -17,7 +17,14 @@ Enter the dealer's up card, your hand and the cards you can see at the other sea
 
 ## How to use
 
-Open `index.html` in any browser. It has no dependencies or build step and works offline.
+**Web version:** open `index.html` in any browser, or use the live site at https://cathykam2006.github.io/blackjack-odds-calculator/. It has no dependencies or build step and works offline.
+
+**Streamlit version:** `streamlit_app.py` is the same calculator as a Streamlit app, with the odds engine in Python (`blackjack_engine.py`).
+
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
 
 ## Assumptions
 
@@ -26,4 +33,4 @@ Open `index.html` in any browser. It has no dependencies or build step and works
 - One split only; split aces get one card each
 - No surrender or insurance
 
-The calculation runs in a Web Worker, so the page stays responsive on hands that need deeper search.
+In the web version the calculation runs in a Web Worker, so the page stays responsive on hands that need deeper search. In the Streamlit version results are cached, so revisiting a hand is instant.
