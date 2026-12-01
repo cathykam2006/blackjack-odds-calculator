@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackjack Odds Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident pit-boss cheat sheet, exact and calm
+   IDEA: the felt layout of a blackjack table: dealer arc on top, seats below
+   PICTURE: the table itself with live cards, and the verdict printed large beside it
+   COLOUR and TYPE: casino felt green, card white, chip red accent; Barlow Condensed numbers + Inter
+   LAYOUT: table left, verdict + action bars right; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0b130f);--ink:light-dark(#111a15,#e8efe9);--mute:light-dark(#55635a,#9aaba0);
+--felt:light-dark(#0f5a3e,#0c3d2b);--felt2:light-dark(#0b4a33,#092f21);--line:light-dark(#d9e0db,#203029);--panel:light-dark(#fff,#111c17);
+--red:#c8102e;--win:#1a9e5c;--push:light-dark(#b9c2bc,#4a5a50);--lose:light-dark(#e6a3ad,#7d2a37);--gold:#e9c46a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
+.top{padding:28px max(5vw,16px) 8px;max-width:1300px;margin:auto}.top p{margin:0;color:var(--mute);max-width:70ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:18px max(5vw,16px) 40px;max-width:1300px;margin:auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.table{background:radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));color:#eef6f0;border-radius:28px;padding:20px;box-shadow:inset 0 0 0 6px #5b3a1e,inset 0 0 0 8px #3c2510,0 14px 30px #0003}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:14px;font-size:14px}
+.cfg label{display:flex;align-items:center;gap:8px}
+select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;padding:4px 10px}
+select option{color:#111}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:2px dashed #ffffff30;margin-bottom:8px;cursor:pointer;min-height:76px;flex-wrap:wrap}
+.row.on{border:2px solid var(--gold);background:#ffffff10}
+.row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.who{width:118px;flex:none;font-weight:600;font-size:14px;line-height:1.25}.who small{display:block;font-weight:400;opacity:.75;font-size:13px}
+.cards{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.card{width:40px;height:56px;border-radius:6px;background:#fff;color:#111;display:grid;place-items:center;font:700 20px/1 "Barlow Condensed",sans-serif;box-shadow:0 2px 0 #0002,0 3px 8px #0004;border:0;cursor:pointer;position:relative}
+.card.r{color:var(--red)}.card span{position:absolute;bottom:3px;right:5px;font-size:12px}
+.card:hover{transform:translateY(-2px)}
+.empty{opacity:.6;font-size:14px}
+.tot{font:600 18px "Barlow Condensed",sans-serif;opacity:.9;flex:none}
+.pad{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin-top:14px}
+@media(max-width:600px){.dl{grid-template-columns:repeat(3,minmax(0,1fr))}.pad{grid-template-columns:repeat(7,minmax(0,1fr))}.who{width:100%}}
+.pad button{min-height:48px;border-radius:10px;border:0;background:#fff;color:#111;font:700 20px "Barlow Condensed",sans-serif;cursor:pointer}
+.pad button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #ffffff50;background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.adding{margin-top:14px;font-weight:600;font-size:15px}.adding b{background:var(--gold);color:#111;padding:2px 10px;border-radius:99px}
+.hint{font-size:13px;opacity:.75;margin-top:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
+.verdict small{color:var(--mute);font-size:14px}
+.big{font:700 clamp(52px,8vw,88px)/1 "Barlow Condensed",sans-serif;margin:4px 0;color:var(--felt)}
+:root[data-theme=dark] .big{color:#5fd39a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#5fd39a}}
+.sub{font-size:15px;color:var(--mute)}
+.acts{margin-top:18px;display:grid;gap:12px}
+.act{padding:12px 14px;border-radius:14px;border:1px solid var(--line)}
+.act.best{border:2px solid var(--win)}
+.ah{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.ah b{font:700 22px "Barlow Condensed",sans-serif}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--win);color:#fff;margin-left:6px;white-space:nowrap}
+.tag.g{background:var(--gold);color:#111}
+.ev{font:600 18px "Barlow Condensed",sans-serif;white-space:nowrap}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--push)}
+.bar i{display:block}.bar .w{background:var(--win)}.bar .p{background:var(--push)}.bar .l{background:var(--lose)}
+.nums{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}.nums b{color:var(--ink);font-weight:600}
+.err{color:var(--red);font-weight:600}
+.dealer{margin-top:18px;font-size:14px}.dealer h3{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.dl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center}
+.dl div{background:var(--bg);border-radius:10px;padding:6px 2px}.dl b{display:block;font:600 18px "Barlow Condensed",sans-serif}
+.notes{font-size:13px;color:var(--mute);margin-top:16px}
+.busy{opacity:.55;transition:opacity .2s}
+@media(prefers-reduced-motion:reduce){.card:hover{transform:none}.busy{transition:none}}
+</style></head><body>
+<header class="top"><h1>Blackjack odds calculator</h1>
+<p>Enter the dealer's up card, your hand and the cards you can see at other seats. It works out the exact odds of every move, taking out every card already on the table.</p></header>
+<main class="wrap">
+<section class="table" aria-label="Table">
+ <div class="cfg">
+  <label>Players at table <select id="np"></select></label>
+  <label>Decks <select id="dk"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
+  <label><input type="checkbox" id="h17"> Dealer hits soft 17</label>
+  <label><input type="checkbox" id="das" checked> Double after split</label>
+ </div>
+ <div id="rows"></div>
+ <div class="adding" id="adding"></div>
+ <div class="pad" id="pad" aria-label="Add a card to the selected spot"></div>
+ <div class="tools"><button class="btn" id="undo">Remove last card</button><button class="btn" id="clr">Clear this spot</button><button class="btn" id="new">New round</button></div>
+ <div class="hint">Tap a spot to select it, then tap cards to add. Tap a card on the table to remove it. "New round" moves this round's cards into "Other cards seen" so the shoe keeps track; clear that spot after a shuffle. Keyboard: A, 2–9, T/J/Q/K, Backspace.</div>
+</section>
+<section class="panel" aria-live="polite">
+ <div id="out"></div>
+ <div class="notes">Assumes the dealer has already peeked and does not have blackjack, blackjack pays 3:2, one split only (split aces get one card), no surrender. "Expected return" is the average amount won or lost per $1 bet, including the extra money put out on a double or split. The best move is the one with the highest expected return; the highest win chance can be a different move.</div>
+</section>
+</main>
+<script type="text/plain" id="eng">
+const LOSE={w:0,p:0,l:1,ev:-1};
+function makeShoe(decks){const s=new Array(11).fill(0);for(let r=1;r<=9;r++)s[r]=4*decks;s[10]=16*decks;s[0]=52*decks;return s}
+function handVal(cards){let h=0,a=false;for(const c of cards){h+=c;if(c===1)a=true}const soft=a&&h+10<=21;return{hard:h,ace:a,total:soft?h+10:h,soft}}
+function dealerRec(sh,hard,ace,p,res,h17){
+  if(hard>21){res[5]+=p;return}
+  const soft=ace&&hard+10<=21,best=soft?hard+10:hard;
+  if(best>=17&&!(h17&&soft&&best===17)){res[best-17]+=p;return}
+  const n=sh[0];
+  for(let r=1;r<=10;r++){if(!sh[r])continue;const q=p*sh[r]/n;sh[r]--;sh[0]--;dealerRec(sh,hard+r,ace||r===1,q,res,h17);sh[r]++;sh[0]++}
+}
+function dealerProbs(sh,ctx){
+  const key=sh.join(',');let res=ctx.dm.get(key);if(res)return res;
+  res=[0,0,0,0,0,0];const up=ctx.up;let tot=0;
+  for(let r=1;r<=10;r++){if(!sh[r])continue;if((up===1&&r===10)||(up===10&&r===1))continue;tot+=sh[r]}
+  for(let r=1;r<=10;r++){if(!sh[r])continue;if((up===1&&r===10)||(up===10&&r===1))continue;
+    const p=sh[r]/tot;sh[r]--;sh[0]--;dealerRec(sh,up+r,up===1||r===1,p,res,ctx.h17);sh[r]++;sh[0]++}
+  ctx.dm.set(key,res);return res;
+}
+function standRes(sh,total,ctx){
+  if(total>21)return LOSE;
+  const d=dealerProbs(sh,ctx);let w=d[5],p=0,l=0;
+  for(let t=17;t<=21;t++){const q=d[t-17];if(total>t)w+=q;else if(total===t)p+=q;else l+=q}
+  return{w,p,l,ev:w-l};
+}
+function bestPlay(sh,hard,ace,ctx){
+  if(hard>21)return LOSE;
+  const key=sh.join(',')+'|'+hard+'|'+(ace?1:0);let m=ctx.pm.get(key);if(m)return m;
+  const tot=ace&&hard+10<=21?hard+10:hard;
+  const s=standRes(sh,tot,ctx);let out=s;
+  if(tot<21){const h=hitRes(sh,hard,ace,ctx);if(h.ev>s.ev)out=h}
+  ctx.pm.set(key,out);return out;
+}
+function hitRes(sh,hard,ace,ctx){
+  const n=sh[0];const o={w:0,p:0,l:0,ev:0};
+  for(let r=1;r<=10;r++){if(!sh[r])continue;const q=sh[r]/n;sh[r]--;sh[0]--;
+    const s=bestPlay(sh,hard+r,ace||r===1,ctx);sh[r]++;sh[0]++;
+    o.w+=q*s.w;o.p+=q*s.p;o.l+=q*s.l;o.ev+=q*s.ev}
+  return o;
+}
+function doubleRes(sh,hard,ace,ctx){
+  const n=sh[0];const o={w:0,p:0,l:0,ev:0};
+  for(let r=1;r<=10;r++){if(!sh[r])continue;const q=sh[r]/n;sh[r]--;sh[0]--;
+    const h=hard+r,a=ace||r===1,t=a&&h+10<=21?h+10:h;const s=standRes(sh,t,ctx);sh[r]++;sh[0]++;
+    o.w+=q*s.w;o.p+=q*s.p;o.l+=q*s.l;o.ev+=q*2*s.ev}
+  return o;
+}
+function splitRes(sh,c,ctx){
+  // one split hand (pair card c + next card), played optimally; total EV = 2 hands
+  const n=sh[0];const o={w:0,p:0,l:0,ev:0};
+  for(let r=1;r<=10;r++){if(!sh[r])continue;const q=sh[r]/n;sh[r]--;sh[0]--;
+    const h=c+r,a=c===1||r===1,t=a&&h+10<=21?h+10:h;let s;
+    if(c===1)s=standRes(sh,t,ctx); // split aces get one card
+    else{s=bestPlay(sh,h,a,ctx);if(ctx.das){const d=doubleRes(sh,h,a,ctx);if(d.ev>s.ev)s=d}}
+    sh[r]++;sh[0]++;o.w+=q*s.w;o.p+=q*s.p;o.l+=q*s.l;o.ev+=q*s.ev}
+  o.ev*=2;return o;
+}
+function analyse(opts){
+  // opts: decks, up, mine[], seen[] (all other visible cards), h17, das
+  const sh=makeShoe(opts.decks);
+  const used=[opts.up,...opts.mine,...opts.seen];
+  for(const c of used){if(sh[c]<=0)return{error:'More '+(c===1?'Aces':c===10?'10-value cards':c+'s')+' entered than the shoe holds.'};sh[c]--;sh[0]--}
+  const ctx={up:opts.up,h17:opts.h17,das:opts.das,dm:new Map(),pm:new Map()};
+  const v=handVal(opts.mine);const res={hand:v,acts:{}};
+  if(opts.mine.length===2&&v.total===21){res.natural=true;return res}
+  if(v.hard>21){res.bust=true;return res}
+  res.acts.stand=standRes(sh,v.total,ctx);
+  if(v.total<21)res.acts.hit=hitRes(sh,v.hard,v.ace,ctx);
+  if(opts.mine.length===2){
+    res.acts.double=doubleRes(sh,v.hard,v.ace,ctx);
+    if(opts.mine[0]===opts.mine[1])res.acts.split=splitRes(sh,opts.mine[0],ctx);
+  }
+  const d=dealerProbs(sh,ctx);res.dealer=d;
+  return res;
+}
+
+onmessage=e=>{let r;try{r=analyse(e.data)}catch(x){r={error:String(x)}}postMessage({id:e.data.id,r})}</script>
+<script>
+{
+const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],VAL=r=>r==='A'?1:['10','J','Q','K'].includes(r)?10:+r;
+const SU=['♠','♥','♦','♣'];
+let st={np:3,decks:6,h17:false,das:true,active:'you',spots:{dealer:['10'],you:['10','6'],s2:['5','9'],s3:['7','2'],seen:[]}};
+try{const s=JSON.parse(localStorage.getItem('bjcalc'));if(s&&s.spots)st=s}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('bjcalc',JSON.stringify(st))}catch(e){}};
+$('np').innerHTML=[1,2,3,4,5,6,7].map(n=>`<option ${n==st.np?'selected':''}>${n}</option>`).join('');
+$('dk').value=st.decks;$('h17').checked=st.h17;$('das').checked=st.das;
+$('pad').innerHTML=RK.map(r=>`<button data-r="${r}" aria-label="Add ${r}">${r}</button>`).join('');
+function spots(){const a=[['dealer','Dealer','up card'],['you','You','your hand']];for(let i=2;i<=st.np;i++)a.push(['s'+i,'Player '+i,'visible cards']);a.push(['seen','Other cards seen','burned or exposed']);return a}
+function tot(cs){let h=0,a=0;for(const c of cs){h+=VAL(c);if(c==='A')a=1}return a&&h+10<=21?'soft '+(h+10):h}
+function drawRows(){
+ const nm=spots().find(x=>x[0]===st.active);$('adding').innerHTML='Next card goes to: <b>'+(nm?nm[1]:'')+'</b> <span style="font-weight:400;opacity:.8">(tap a spot to change)</span>';
+ $('rows').innerHTML=spots().map(([k,n,s])=>{const cs=st.spots[k]||[];
+  return `<div class="row ${st.active===k?'on':''}" data-k="${k}" tabindex="0" role="button" aria-pressed="${st.active===k}"><div class="who">${n}<small>${s}</small></div><div class="cards">${cs.length?cs.map((c,i)=>`<button class="card ${i%4==1||i%4==2?'r':''}" data-i="${i}" aria-label="Remove ${c}">${c}<span>${SU[i%4]}</span></button>`).join(''):'<span class="empty">No cards</span>'}</div>${(k==='you'||k==='dealer')&&cs.length?`<div class="tot">${tot(cs)}</div>`:''}</div>`}).join('');
+}
+$('rows').addEventListener('click',e=>{const row=e.target.closest('.row');if(!row)return;const k=row.dataset.k;const c=e.target.closest('.card');
+ if(c){(st.spots[k]||[]).splice(+c.dataset.i,1)}st.active=k;update()});
+$('rows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();st.active=e.target.dataset.k;update()}});
+function add(r){const k=st.active;st.spots[k]=st.spots[k]||[];if(k==='dealer')st.spots[k]=[r];else st.spots[k].push(r);
+ const order=spots().map(x=>x[0]).filter(x=>x!=='seen');const i=order.indexOf(k);
+ if(k==='dealer'||(st.spots[k].length===2&&k!=='seen')){const nx=order.slice(i+1).find(x=>(st.spots[x]||[]).length<2);if(nx)st.active=nx;else if(k!=='you')st.active='you'}
+ update()}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)add(b.dataset.r)});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey)return;const k=e.key.toUpperCase();
+ const m={A:'A',T:'10','0':'10',J:'J',Q:'Q',K:'K'};if(m[k]||/^[2-9]$/.test(k)){add(m[k]||k);e.preventDefault()}else if(e.key==='Backspace'){(st.spots[st.active]||[]).pop();update();e.preventDefault()}});
+$('undo').onclick=()=>{(st.spots[st.active]||[]).pop();update()};
+$('clr').onclick=()=>{st.spots[st.active]=[];update()};
+$('new').onclick=()=>{for(const k in st.spots)if(k!=='seen'){st.spots.seen.push(...st.spots[k]);st.spots[k]=[]}st.active='dealer';update()};
+$('np').onchange=e=>{st.np=+e.target.value;for(let i=st.np+1;i<=7;i++)delete st.spots['s'+i];if(!spots().some(s=>s[0]===st.active))st.active='you';update()};
+$('dk').onchange=e=>{st.decks=+e.target.value;update()};$('h17').onchange=e=>{st.h17=e.target.checked;update()};$('das').onchange=e=>{st.das=e.target.checked;update()};
+const SRC=$('eng').textContent;let W=null,qid=0,tmr=0;
+try{W=new Worker(URL.createObjectURL(new Blob([SRC],{type:'text/javascript'})));W.onerror=()=>{W=null}}catch(e){W=null}
+let local=null;function runLocal(m){if(!local)local=new Function(SRC.split('onmessage=')[0]+';return analyse')();let r;try{r=local(m)}catch(x){r={error:String(x)}}$('out').classList.remove('busy');render(r)}
+function done(m,r){if(m!==qid)return;clearTimeout(tmr);$('out').classList.remove('busy');render(r)}
+if(W)W.onmessage=e=>done(e.data.id,e.data.r);
+const pct=x=>(x*100).toFixed(1)+'%',money=x=>(x>=0?'+':'−')+'$'+Math.abs(x).toFixed(3);
+const NAME={stand:'Stand',hit:'Hit',double:'Double down',split:'Split'};
+function render(r){
+ const o=$('out');
+ if(r.error){o.innerHTML=`<p class="err">${r.error}</p>`;return}
+ if(r.natural){o.innerHTML=`<small class="sub">Your hand</small><div class="big">Blackjack!</div><p class="sub">Nothing to decide: it pays 3:2 (+$1.50 per $1), since the dealer has already checked for blackjack.</p>`;return}
+ if(r.bust){o.innerHTML=`<div class="big">Bust</div><p class="sub">Your hand is over 21. If some of these cards belong to another player, tap them in your row to remove them, then tap that player's spot and add them there.</p>`;return}
+ const a=Object.entries(r.acts);const best=a.reduce((m,x)=>x[1].ev>m[1].ev?x:m);const hw=a.reduce((m,x)=>x[1].w>m[1].w?x:m);
+ const nd=a.filter(x=>x[0]!=='double'&&x[0]!=='split').reduce((m,x)=>x[1].ev>m[1].ev?x:m);
+ const alt=(best[0]==='double'||best[0]==='split')?`<div class="sub"><b>If the casino won't let you ${best[0]==='double'?'double':'split'}: ${NAME[nd[0]].toLowerCase()}.</b></div>`:'';
+ const close=a.filter(x=>x[0]!==best[0]).some(x=>best[1].ev-x[1].ev<0.01);
+ o.innerHTML=`<div class="verdict"><small>Best move with your ${r.hand.soft?'soft ':''}${r.hand.total}</small><div class="big">${NAME[best[0]]}</div>${alt}
+ <div class="sub">Expected return ${money(best[1].ev)} per $1 bet · wins ${pct(best[1].w)} of the time${close?' · very close call':''}</div></div>
+ <div class="acts">${a.sort((x,y)=>y[1].ev-x[1].ev).map(([k,v])=>`<div class="act ${k===best[0]?'best':''}"><div class="ah"><div><b>${NAME[k]}</b>${k===best[0]?'<span class="tag">Best return</span>':''}${k===hw[0]?'<span class="tag g">Highest win chance</span>':''}</div><span class="ev">${money(v.ev)}</span></div>
+ <div class="bar" role="img" aria-label="Win ${pct(v.w)}, push ${pct(v.p)}, lose ${pct(v.l)}"><i class="w" style="width:${v.w*100}%"></i><i class="p" style="width:${v.p*100}%"></i><i class="l" style="width:${v.l*100}%"></i></div>
+ <div class="nums"><span>Win <b>${pct(v.w)}</b></span><span>Push <b>${pct(v.p)}</b></span><span>Lose <b>${pct(v.l)}</b></span>${k==='split'?'<span>(per hand)</span>':''}${k==='hit'?'<span>(then best play)</span>':''}</div></div>`).join('')}</div>
+ <div class="dealer"><h3>Where the dealer ends up</h3><div class="dl">${['17','18','19','20','21','Bust'].map((t,i)=>`<div>${t}<b>${pct(r.dealer[i])}</b></div>`).join('')}</div></div>`;
+}
+function update(){
+ drawRows();save();
+ const d=st.spots.dealer||[],y=st.spots.you||[];
+ if(!d.length||y.length<2){$('out').innerHTML=`<small class="sub">Waiting for cards</small><div class="big" style="font-size:clamp(36px,5vw,52px)">${!d.length?'Add the dealer\'s card':'Add your 2 cards'}</div><p class="sub">The hit / stand / double / split advice appears here as soon as the dealer's up card and your first two cards are in.</p>`;return}
+ const seen=[];for(const [k,cs] of Object.entries(st.spots))if(k!=='dealer'&&k!=='you')seen.push(...cs.map(VAL));
+ qid++;$('out').classList.add('busy');
+ const msg={id:qid,decks:st.decks,up:VAL(d[0]),mine:y.map(VAL),seen,h17:st.h17,das:st.das};
+ if(W){W.postMessage(msg);clearTimeout(tmr);tmr=setTimeout(()=>{W=null;if(msg.id===qid)runLocal(msg)},4000)}else setTimeout(()=>runLocal(msg),10);
+}
+update();
+}
+</script></body></html>
