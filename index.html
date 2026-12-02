@@ -8,86 +8,152 @@
    IDEA: the felt layout of a blackjack table: dealer arc on top, seats below
    PICTURE: the table itself with live cards, and the verdict printed large beside it
    COLOUR and TYPE: casino felt green, card white, chip red accent; Barlow Condensed numbers + Inter
-   LAYOUT: table left, verdict + action bars right; stacks below 900px */
-:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0b130f);--ink:light-dark(#111a15,#e8efe9);--mute:light-dark(#55635a,#9aaba0);
---felt:light-dark(#0f5a3e,#0c3d2b);--felt2:light-dark(#0b4a33,#092f21);--line:light-dark(#d9e0db,#203029);--panel:light-dark(#fff,#111c17);
---red:#c8102e;--win:#1a9e5c;--push:light-dark(#b9c2bc,#4a5a50);--lose:light-dark(#e6a3ad,#7d2a37);--gold:#e9c46a}
+   LAYOUT: table left, verdict + action bars right (verdict sticks while you scroll); stacks below 900px with a pinned verdict bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2ee,#08100c);--ink:light-dark(#111a15,#e8efe9);--mute:light-dark(#4f5d54,#9aaba0);
+--felt:light-dark(#0f5a3e,#0d3f2c);--felt2:light-dark(#0a4430,#072a1d);--line:light-dark(#d5ddd7,#1f2e27);--panel:light-dark(#fff,#0f1a15);--chip:light-dark(#f6f8f6,#16231d);
+--brand:light-dark(#0f5a3e,#5fd39a);--red:#c8102e;--win:#1a9e5c;--push:light-dark(#b9c2bc,#4a5a50);--lose:light-dark(#e6a3ad,#8a3240);--gold:#e9c46a;--wood:#5b3a1e;--wood2:#3c2510;
+--r-sm:8px;--r-md:12px;--r-lg:18px;--r-xl:28px;
+--sh-card:0 1px 0 #0000001f,0 4px 10px #00000040;--sh-panel:0 1px 2px #0000000d,0 12px 32px light-dark(#0f2a1e14,#00000059);
+--fast:120ms;--med:220ms;--ease-out:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
-.top{padding:28px max(5vw,16px) 8px;max-width:1300px;margin:auto}.top p{margin:0;color:var(--mute);max-width:70ch}
-.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:18px max(5vw,16px) 40px;max-width:1300px;margin:auto}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.table{background:radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));color:#eef6f0;border-radius:28px;padding:20px;box-shadow:inset 0 0 0 6px #5b3a1e,inset 0 0 0 8px #3c2510,0 14px 30px #0003}
-.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:14px;font-size:14px}
-.cfg label{display:flex;align-items:center;gap:8px}
-select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;padding:4px 10px}
+body{margin:0;background:var(--bg);background-image:radial-gradient(900px 420px at 15% -10%,light-dark(#d7e7dc,#10261b),transparent 70%);background-repeat:no-repeat;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.top{padding:32px max(5vw,16px) 8px;max-width:1300px;margin:auto}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+.eyebrow svg{width:22px;height:22px;flex:none}
+h1{font:700 clamp(34px,4.6vw,52px)/1.02 "Barlow Condensed",sans-serif;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+.top p{margin:0;color:var(--mute);max-width:68ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:20px max(5vw,16px) 48px;max-width:1300px;margin:auto;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding-bottom:104px}}
+
+/* table */
+.table{background:radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));color:#eef6f0;border-radius:var(--r-xl);padding:22px;box-shadow:inset 0 0 0 7px var(--wood),inset 0 0 0 9px var(--wood2),inset 0 2px 0 9px #ffffff14,0 18px 40px #0003;position:relative;isolation:isolate}
+.table::before{content:"";position:absolute;inset:9px;border-radius:calc(var(--r-xl) - 9px);background:repeating-linear-gradient(45deg,#ffffff05 0 2px,transparent 2px 5px);z-index:-1;pointer-events:none}
+.felt-print{text-align:center;font:700 13px/1.3 "Barlow Condensed",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);opacity:.85;margin:2px 0 14px}
+.felt-print span{display:block;font-weight:600;letter-spacing:.14em;color:#eef6f0;opacity:.7;font-size:12px}
+.cfg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;font-size:14px}
+.cfg label{display:flex;align-items:center;gap:8px;background:#00000026;border:1px solid #ffffff1f;border-radius:999px;padding:4px 6px 4px 14px;min-height:44px;cursor:pointer}
+.cfg label.ck{padding:4px 14px 4px 10px}
+select{font:inherit;font-size:16px;min-height:36px;border-radius:999px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;padding:2px 10px;cursor:pointer}
 select option{color:#111}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
-.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:2px dashed #ffffff30;margin-bottom:8px;cursor:pointer;min-height:76px;flex-wrap:wrap}
-.row.on{border:2px solid var(--gold);background:#ffffff10}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);margin:0;cursor:pointer}
+.cfg label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.cfg select:focus-visible,.cfg input:focus-visible{outline:none}
+
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r-lg);border:2px dashed #ffffff2b;margin-bottom:8px;cursor:pointer;min-height:84px;flex-wrap:wrap;transition:background-color var(--fast),border-color var(--fast)}
+.row:hover{background:#ffffff08;border-color:#ffffff45}
+.row.on{border:2px solid var(--gold);background:#ffffff12;box-shadow:0 0 0 4px #e9c46a1f}
 .row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.who{width:118px;flex:none;font-weight:600;font-size:14px;line-height:1.25}.who small{display:block;font-weight:400;opacity:.75;font-size:13px}
-.cards{display:flex;flex-wrap:wrap;gap:6px;flex:1}
-.card{width:40px;height:56px;border-radius:6px;background:#fff;color:#111;display:grid;place-items:center;font:700 20px/1 "Barlow Condensed",sans-serif;box-shadow:0 2px 0 #0002,0 3px 8px #0004;border:0;cursor:pointer;position:relative}
-.card.r{color:var(--red)}.card span{position:absolute;bottom:3px;right:5px;font-size:12px}
-.card:hover{transform:translateY(-2px)}
-.empty{opacity:.6;font-size:14px}
-.tot{font:600 18px "Barlow Condensed",sans-serif;opacity:.9;flex:none}
-.pad{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin-top:14px}
-@media(max-width:600px){.dl{grid-template-columns:repeat(3,minmax(0,1fr))}.pad{grid-template-columns:repeat(7,minmax(0,1fr))}.who{width:100%}}
-.pad button{min-height:48px;border-radius:10px;border:0;background:#fff;color:#111;font:700 20px "Barlow Condensed",sans-serif;cursor:pointer}
+.row[data-k=dealer]{border-style:solid;border-color:#ffffff1c;background:#0000001f}
+.row[data-k=dealer].on{border-color:var(--gold)}
+.row[data-k=you]:not(.on){border-color:#e9c46a66}
+.who{width:118px;flex:none;font-weight:600;font-size:14px;line-height:1.25}.who small{display:block;font-weight:400;opacity:.78;font-size:13px}
+.cards{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.card{width:46px;height:64px;border-radius:7px;background:linear-gradient(#fff,#f1f1ee);color:#14161a;display:block;padding:0;border:1px solid #00000014;box-shadow:var(--sh-card);cursor:pointer;position:relative;font:700 21px/1 "Barlow Condensed",sans-serif;transition:transform var(--fast) var(--ease-out),box-shadow var(--fast)}
+.card .rk{position:absolute;top:5px;left:6px}
+.card .su{position:absolute;bottom:5px;right:6px;font-size:18px;line-height:1}
+.card.r{color:var(--red)}
+.card:hover{transform:translateY(-3px);box-shadow:0 1px 0 #0000001f,0 8px 16px #00000050}
+.card:active{transform:translateY(0) scale(.97)}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card.new{animation:deal var(--med) var(--ease-out)}
+@keyframes deal{from{opacity:0;transform:translateY(-10px) rotate(-4deg)}to{opacity:1;transform:none}}
+.empty{opacity:.65;font-size:14px;font-style:italic}
+.tot{font:700 20px "Barlow Condensed",sans-serif;flex:none;background:#00000033;border-radius:999px;padding:2px 12px;min-width:44px;text-align:center}
+.adding{margin-top:16px;font-weight:600;font-size:15px}.adding b{background:var(--gold);color:#111;padding:2px 10px;border-radius:99px}
+.pad{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin-top:12px}
+.pad button{min-height:52px;border-radius:var(--r-sm);border:1px solid #00000014;background:linear-gradient(#fff,#eeeeea);color:#111;font:700 21px "Barlow Condensed",sans-serif;cursor:pointer;box-shadow:0 2px 0 #0000002e;touch-action:manipulation;transition:transform var(--fast) var(--ease-out),box-shadow var(--fast)}
+.pad button:hover{transform:translateY(-2px);box-shadow:0 4px 0 #0000002e}
+.pad button:active{transform:translateY(1px) scale(.97);box-shadow:0 1px 0 #0000002e}
 .pad button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #ffffff50;background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
-.adding{margin-top:14px;font-weight:600;font-size:15px}.adding b{background:var(--gold);color:#111;padding:2px 10px;border-radius:99px}
-.hint{font-size:13px;opacity:.75;margin-top:10px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
-.verdict small{color:var(--mute);font-size:14px}
-.big{font:700 clamp(52px,8vw,88px)/1 "Barlow Condensed",sans-serif;margin:4px 0;color:var(--felt)}
-:root[data-theme=dark] .big{color:#5fd39a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#5fd39a}}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.btn{min-height:44px;padding:0 12px;border-radius:var(--r-sm);border:1px solid #ffffff4d;background:#ffffff0a;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;touch-action:manipulation;transition:background-color var(--fast),transform var(--fast)}
+.btn:hover{background:#ffffff1f}.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--gold);color:#111;border-color:var(--gold)}.btn.primary:hover{background:#f0d185}
+.hint{font-size:13px;opacity:.8;margin-top:12px;line-height:1.5}
+kbd{font:600 12px Inter,sans-serif;background:#ffffff1f;border:1px solid #ffffff33;border-bottom-width:2px;border-radius:5px;padding:0 5px}
+
+/* results */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px;box-shadow:var(--sh-panel)}
+@media(min-width:901px){.panel{position:sticky;top:16px}}
+.verdict small{color:var(--mute);font-size:14px;font-weight:500;letter-spacing:.02em}
+.big{font:700 clamp(56px,8vw,92px)/.95 "Barlow Condensed",sans-serif;margin:6px 0 8px;color:var(--brand);letter-spacing:-.01em}
+.big.wait{font-size:clamp(34px,5vw,50px);color:var(--ink)}
 .sub{font-size:15px;color:var(--mute)}
-.acts{margin-top:18px;display:grid;gap:12px}
-.act{padding:12px 14px;border-radius:14px;border:1px solid var(--line)}
-.act.best{border:2px solid var(--win)}
+.sub b{color:var(--ink)}
+.close{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--chip);border:1px solid var(--line);color:var(--ink)}
+.acts{margin-top:20px;display:grid;gap:10px}
+.act{padding:12px 16px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--panel);animation:rise var(--med) var(--ease-out) both}
+.act:nth-child(2){animation-delay:40ms}.act:nth-child(3){animation-delay:80ms}.act:nth-child(4){animation-delay:120ms}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.act.best{border:2px solid var(--win);background:light-dark(#f0faf4,#0f2219)}
 .ah{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
-.ah b{font:700 22px "Barlow Condensed",sans-serif}
-.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--win);color:#fff;margin-left:6px;white-space:nowrap}
+.ah b{font:700 23px "Barlow Condensed",sans-serif}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--win);color:#fff;margin-left:8px;white-space:nowrap;vertical-align:3px}
 .tag.g{background:var(--gold);color:#111}
-.ev{font:600 18px "Barlow Condensed",sans-serif;white-space:nowrap}
-.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--push)}
+.ev{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.ev.neg{color:light-dark(#a3122a,#ff8d9e)}.ev.pos{color:light-dark(#0f7a45,#5fd39a)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px;background:var(--push);gap:2px}
 .bar i{display:block}.bar .w{background:var(--win)}.bar .p{background:var(--push)}.bar .l{background:var(--lose)}
-.nums{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}.nums b{color:var(--ink);font-weight:600}
+.nums{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap;align-items:center}.nums b{color:var(--ink);font-weight:600}
+.nums .k{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.k.w{background:var(--win)}.k.p{background:var(--push)}.k.l{background:var(--lose)}
 .err{color:var(--red);font-weight:600}
-.dealer{margin-top:18px;font-size:14px}.dealer h3{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.dealer{margin-top:22px;font-size:14px}.dealer h2{font:700 21px "Barlow Condensed",sans-serif;margin:0 0 8px}
 .dl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center}
-.dl div{background:var(--bg);border-radius:10px;padding:6px 2px}.dl b{display:block;font:600 18px "Barlow Condensed",sans-serif}
-.notes{font-size:13px;color:var(--mute);margin-top:16px}
-.busy{opacity:.55;transition:opacity .2s}
-@media(prefers-reduced-motion:reduce){.card:hover{transform:none}.busy{transition:none}}
+.dl div{background:var(--chip);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 2px 0;overflow:hidden;color:var(--mute)}
+.dl b{display:block;font:700 19px "Barlow Condensed",sans-serif;color:var(--ink);margin-bottom:6px}
+.dl i{display:block;height:4px;background:var(--brand);opacity:.7;margin:0 -2px}
+.dl .bust{border-color:var(--win)}.dl .bust i{background:var(--win);opacity:1}
+.notes{font-size:13px;color:var(--mute);margin-top:18px;padding-top:16px;border-top:1px solid var(--line);line-height:1.6}
+#out{transition:opacity var(--med)}
+.busy{opacity:.55}
+
+/* mobile verdict bar */
+.mbar{display:none}
+@media(max-width:900px){
+ .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;min-height:56px;border-radius:var(--r-lg);background:light-dark(#0f2a1e,#e8efe9);color:light-dark(#fff,#0b130f);text-decoration:none;box-shadow:0 10px 30px #0006;transition:opacity var(--med),transform var(--med) var(--ease-out)}
+ .mbar small{display:block;font-size:12px;opacity:.75}
+ .mbar strong{font:700 26px/1 "Barlow Condensed",sans-serif}
+ .mbar span.r{font:600 14px Inter,sans-serif;white-space:nowrap}
+ .mbar.hide,.mbar.inview{opacity:0;transform:translateY(20px);pointer-events:none}
+ .mbar:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+}
+@media(max-width:600px){
+ .table{padding:18px 14px;border-radius:22px}
+ .panel{padding:20px 16px;border-radius:22px}
+ .dl{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pad{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .who{width:100%}
+ .tools{grid-template-columns:1fr 1fr}.tools .primary{grid-column:1/-1}
+ .cfg label{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card:hover,.pad button:hover{transform:none}}
 </style></head><body>
-<header class="top"><h1>Blackjack odds calculator</h1>
+<header class="top"><div class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#c8102e"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="4.1 4.1"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.4" fill="#c8102e"/></svg>Exact odds, card by card</div><h1>Blackjack odds calculator</h1>
 <p>Enter the dealer's up card, your hand and the cards you can see at other seats. It works out the exact odds of every move, taking out every card already on the table.</p></header>
 <main class="wrap">
 <section class="table" aria-label="Table">
+ <div class="felt-print" aria-hidden="true">Blackjack pays 3 to 2<span id="rule">Dealer stands on all 17s</span></div>
  <div class="cfg">
   <label>Players at table <select id="np"></select></label>
   <label>Decks <select id="dk"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
-  <label><input type="checkbox" id="h17"> Dealer hits soft 17</label>
-  <label><input type="checkbox" id="das" checked> Double after split</label>
+  <label class="ck"><input type="checkbox" id="h17"> Dealer hits soft 17</label>
+  <label class="ck"><input type="checkbox" id="das" checked> Double after split</label>
  </div>
  <div id="rows"></div>
  <div class="adding" id="adding"></div>
  <div class="pad" id="pad" aria-label="Add a card to the selected spot"></div>
- <div class="tools"><button class="btn" id="undo">Remove last card</button><button class="btn" id="clr">Clear this spot</button><button class="btn" id="new">New round</button></div>
- <div class="hint">Tap a spot to select it, then tap cards to add. Tap a card on the table to remove it. "New round" moves this round's cards into "Other cards seen" so the shoe keeps track; clear that spot after a shuffle. Keyboard: A, 2–9, T/J/Q/K, Backspace.</div>
+ <div class="tools"><button class="btn" id="undo">Remove last card</button><button class="btn" id="clr">Clear this spot</button><button class="btn primary" id="new">New round</button></div>
+ <div class="hint">Tap a spot to select it, then tap cards to add. Tap a card on the table to remove it. "New round" moves this round's cards into "Other cards seen" so the shoe keeps track; clear that spot after a shuffle. Keyboard: <kbd>A</kbd> <kbd>2</kbd>–<kbd>9</kbd> <kbd>T</kbd>/<kbd>J</kbd>/<kbd>Q</kbd>/<kbd>K</kbd>, <kbd>Backspace</kbd>.</div>
 </section>
-<section class="panel" aria-live="polite">
- <div id="out"></div>
+<section class="panel" id="result" aria-label="Result">
+ <div id="out" aria-live="polite"></div>
  <div class="notes">Assumes the dealer has already peeked and does not have blackjack, blackjack pays 3:2, one split only (split aces get one card), no surrender. "Expected return" is the average amount won or lost per $1 bet, including the extra money put out on a double or split. The best move is the one with the highest expected return; the highest win chance can be a different move.</div>
 </section>
 </main>
+<a class="mbar hide" id="mbar" href="#result" aria-label="Jump to full odds"></a>
 <script type="text/plain" id="eng">
 const LOSE={w:0,p:0,l:1,ev:-1};
 function makeShoe(decks){const s=new Array(11).fill(0);for(let r=1;r<=9;r++)s[r]=4*decks;s[10]=16*decks;s[0]=52*decks;return s}
@@ -169,6 +235,7 @@ onmessage=e=>{let r;try{r=analyse(e.data)}catch(x){r={error:String(x)}}postMessa
 {
 const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],VAL=r=>r==='A'?1:['10','J','Q','K'].includes(r)?10:+r;
 const SU=['♠','♥','♦','♣'];
+let lastK=null;
 let st={np:3,decks:6,h17:false,das:true,active:'you',spots:{dealer:['10'],you:['10','6'],s2:['5','9'],s3:['7','2'],seen:[]}};
 try{const s=JSON.parse(localStorage.getItem('bjcalc'));if(s&&s.spots)st=s}catch(e){}
 const $=id=>document.getElementById(id);
@@ -179,14 +246,15 @@ $('pad').innerHTML=RK.map(r=>`<button data-r="${r}" aria-label="Add ${r}">${r}</
 function spots(){const a=[['dealer','Dealer','up card'],['you','You','your hand']];for(let i=2;i<=st.np;i++)a.push(['s'+i,'Player '+i,'visible cards']);a.push(['seen','Other cards seen','burned or exposed']);return a}
 function tot(cs){let h=0,a=0;for(const c of cs){h+=VAL(c);if(c==='A')a=1}return a&&h+10<=21?'soft '+(h+10):h}
 function drawRows(){
+ $('rule').textContent=st.h17?'Dealer hits soft 17':'Dealer stands on all 17s';
  const nm=spots().find(x=>x[0]===st.active);$('adding').innerHTML='Next card goes to: <b>'+(nm?nm[1]:'')+'</b> <span style="font-weight:400;opacity:.8">(tap a spot to change)</span>';
  $('rows').innerHTML=spots().map(([k,n,s])=>{const cs=st.spots[k]||[];
-  return `<div class="row ${st.active===k?'on':''}" data-k="${k}" tabindex="0" role="button" aria-pressed="${st.active===k}"><div class="who">${n}<small>${s}</small></div><div class="cards">${cs.length?cs.map((c,i)=>`<button class="card ${i%4==1||i%4==2?'r':''}" data-i="${i}" aria-label="Remove ${c}">${c}<span>${SU[i%4]}</span></button>`).join(''):'<span class="empty">No cards</span>'}</div>${(k==='you'||k==='dealer')&&cs.length?`<div class="tot">${tot(cs)}</div>`:''}</div>`}).join('');
+  return `<div class="row ${st.active===k?'on':''}" data-k="${k}" tabindex="0" role="button" aria-pressed="${st.active===k}"><div class="who">${n}<small>${s}</small></div><div class="cards">${cs.length?cs.map((c,i)=>`<button class="card ${i%4==1||i%4==2?'r':''}${k===lastK&&i===cs.length-1?' new':''}" data-i="${i}" aria-label="Remove ${c}"><span class="rk">${c}</span><span class="su" aria-hidden="true">${SU[i%4]}</span></button>`).join(''):'<span class="empty">No cards</span>'}</div>${(k==='you'||k==='dealer')&&cs.length?`<div class="tot">${tot(cs)}</div>`:''}</div>`}).join('');
 }
 $('rows').addEventListener('click',e=>{const row=e.target.closest('.row');if(!row)return;const k=row.dataset.k;const c=e.target.closest('.card');
  if(c){(st.spots[k]||[]).splice(+c.dataset.i,1)}st.active=k;update()});
 $('rows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();st.active=e.target.dataset.k;update()}});
-function add(r){const k=st.active;st.spots[k]=st.spots[k]||[];if(k==='dealer')st.spots[k]=[r];else st.spots[k].push(r);
+function add(r){const k=st.active;lastK=k;st.spots[k]=st.spots[k]||[];if(k==='dealer')st.spots[k]=[r];else st.spots[k].push(r);
  const order=spots().map(x=>x[0]).filter(x=>x!=='seen');const i=order.indexOf(k);
  if(k==='dealer'||(st.spots[k].length===2&&k!=='seen')){const nx=order.slice(i+1).find(x=>(st.spots[x]||[]).length<2);if(nx)st.active=nx;else if(k!=='you')st.active='you'}
  update()}
@@ -205,31 +273,34 @@ function done(m,r){if(m!==qid)return;clearTimeout(tmr);$('out').classList.remove
 if(W)W.onmessage=e=>done(e.data.id,e.data.r);
 const pct=x=>(x*100).toFixed(1)+'%',money=x=>(x>=0?'+':'−')+'$'+Math.abs(x).toFixed(3);
 const NAME={stand:'Stand',hit:'Hit',double:'Double down',split:'Split'};
+function mbar(move,ev){const b=$('mbar');if(!move){b.classList.add('hide');b.tabIndex=-1;return}b.classList.remove('hide');b.removeAttribute('tabindex');b.innerHTML=`<div><small>Best move</small><strong>${move}</strong></div><span class="r">${ev?ev+' per $1 · ':''}See odds ↓</span>`}
 function render(r){
  const o=$('out');
- if(r.error){o.innerHTML=`<p class="err">${r.error}</p>`;return}
- if(r.natural){o.innerHTML=`<small class="sub">Your hand</small><div class="big">Blackjack!</div><p class="sub">Nothing to decide: it pays 3:2 (+$1.50 per $1), since the dealer has already checked for blackjack.</p>`;return}
- if(r.bust){o.innerHTML=`<div class="big">Bust</div><p class="sub">Your hand is over 21. If some of these cards belong to another player, tap them in your row to remove them, then tap that player's spot and add them there.</p>`;return}
+ if(r.error){o.innerHTML=`<p class="err">${r.error}</p>`;mbar(null);return}
+ if(r.natural){mbar('Blackjack!','+$1.50');o.innerHTML=`<small class="sub">Your hand</small><div class="big">Blackjack!</div><p class="sub">Nothing to decide: it pays 3:2 (+$1.50 per $1), since the dealer has already checked for blackjack.</p>`;return}
+ if(r.bust){mbar('Bust','');o.innerHTML=`<div class="big">Bust</div><p class="sub">Your hand is over 21. If some of these cards belong to another player, tap them in your row to remove them, then tap that player's spot and add them there.</p>`;return}
  const a=Object.entries(r.acts);const best=a.reduce((m,x)=>x[1].ev>m[1].ev?x:m);const hw=a.reduce((m,x)=>x[1].w>m[1].w?x:m);
  const nd=a.filter(x=>x[0]!=='double'&&x[0]!=='split').reduce((m,x)=>x[1].ev>m[1].ev?x:m);
  const alt=(best[0]==='double'||best[0]==='split')?`<div class="sub"><b>If the casino won't let you ${best[0]==='double'?'double':'split'}: ${NAME[nd[0]].toLowerCase()}.</b></div>`:'';
  const close=a.filter(x=>x[0]!==best[0]).some(x=>best[1].ev-x[1].ev<0.01);
  o.innerHTML=`<div class="verdict"><small>Best move with your ${r.hand.soft?'soft ':''}${r.hand.total}</small><div class="big">${NAME[best[0]]}</div>${alt}
- <div class="sub">Expected return ${money(best[1].ev)} per $1 bet · wins ${pct(best[1].w)} of the time${close?' · very close call':''}</div></div>
- <div class="acts">${a.sort((x,y)=>y[1].ev-x[1].ev).map(([k,v])=>`<div class="act ${k===best[0]?'best':''}"><div class="ah"><div><b>${NAME[k]}</b>${k===best[0]?'<span class="tag">Best return</span>':''}${k===hw[0]?'<span class="tag g">Highest win chance</span>':''}</div><span class="ev">${money(v.ev)}</span></div>
+ <div class="sub">Expected return ${money(best[1].ev)} per $1 bet · wins ${pct(best[1].w)} of the time</div>${close?'<p style="margin:8px 0 0"><span class="close">Very close call</span></p>':''}</div>
+ <div class="acts">${a.sort((x,y)=>y[1].ev-x[1].ev).map(([k,v])=>`<div class="act ${k===best[0]?'best':''}"><div class="ah"><div><b>${NAME[k]}</b>${k===best[0]?'<span class="tag">Best return</span>':''}${k===hw[0]?'<span class="tag g">Highest win chance</span>':''}</div><span class="ev ${v.ev<0?'neg':'pos'}">${money(v.ev)}</span></div>
  <div class="bar" role="img" aria-label="Win ${pct(v.w)}, push ${pct(v.p)}, lose ${pct(v.l)}"><i class="w" style="width:${v.w*100}%"></i><i class="p" style="width:${v.p*100}%"></i><i class="l" style="width:${v.l*100}%"></i></div>
- <div class="nums"><span>Win <b>${pct(v.w)}</b></span><span>Push <b>${pct(v.p)}</b></span><span>Lose <b>${pct(v.l)}</b></span>${k==='split'?'<span>(per hand)</span>':''}${k==='hit'?'<span>(then best play)</span>':''}</div></div>`).join('')}</div>
- <div class="dealer"><h3>Where the dealer ends up</h3><div class="dl">${['17','18','19','20','21','Bust'].map((t,i)=>`<div>${t}<b>${pct(r.dealer[i])}</b></div>`).join('')}</div></div>`;
+ <div class="nums"><span><i class="k w"></i>Win <b>${pct(v.w)}</b></span><span><i class="k p"></i>Push <b>${pct(v.p)}</b></span><span><i class="k l"></i>Lose <b>${pct(v.l)}</b></span>${k==='split'?'<span>(per hand)</span>':''}${k==='hit'?'<span>(then best play)</span>':''}</div></div>`).join('')}</div>
+ <div class="dealer"><h2>Where the dealer ends up</h2><div class="dl">${['17','18','19','20','21','Bust'].map((t,i)=>`<div${i===5?' class="bust"':''}>${t}<b>${pct(r.dealer[i])}</b><i style="width:${(r.dealer[i]*100).toFixed(1)}%" aria-hidden="true"></i></div>`).join('')}</div></div>`;
+ mbar(NAME[best[0]],money(best[1].ev));
 }
 function update(){
- drawRows();save();
+ drawRows();lastK=null;save();
  const d=st.spots.dealer||[],y=st.spots.you||[];
- if(!d.length||y.length<2){$('out').innerHTML=`<small class="sub">Waiting for cards</small><div class="big" style="font-size:clamp(36px,5vw,52px)">${!d.length?'Add the dealer\'s card':'Add your 2 cards'}</div><p class="sub">The hit / stand / double / split advice appears here as soon as the dealer's up card and your first two cards are in.</p>`;return}
+ if(!d.length||y.length<2){$('out').innerHTML=`<small class="sub">Waiting for cards</small><div class="big wait">${!d.length?'Add the dealer\'s card':'Add your 2 cards'}</div><p class="sub">The hit / stand / double / split advice appears here as soon as the dealer's up card and your first two cards are in.</p>`;mbar(null);return}
  const seen=[];for(const [k,cs] of Object.entries(st.spots))if(k!=='dealer'&&k!=='you')seen.push(...cs.map(VAL));
  qid++;$('out').classList.add('busy');
  const msg={id:qid,decks:st.decks,up:VAL(d[0]),mine:y.map(VAL),seen,h17:st.h17,das:st.das};
  if(W){W.postMessage(msg);clearTimeout(tmr);tmr=setTimeout(()=>{W=null;if(msg.id===qid)runLocal(msg)},4000)}else setTimeout(()=>runLocal(msg),10);
 }
+try{new IntersectionObserver(es=>{for(const e of es)$('mbar').classList.toggle('inview',e.isIntersecting)},{threshold:.15}).observe($('result'))}catch(e){}
 update();
 }
 </script></body></html>
