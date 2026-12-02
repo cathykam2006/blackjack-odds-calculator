@@ -394,6 +394,16 @@ const kick=()=>{if(mOn)musStart();removeEventListener('pointerdown',kick,true);r
 addEventListener('pointerdown',kick,true);addEventListener('keydown',kick,true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musStop();else if(mOn&&AC)musStart()});
 paintMus();
+
+/* call out the suggested move once the hand is in and the answer is ready */
+let acted=false,shoutT=0;addEventListener('pointerdown',()=>acted=true,true);addEventListener('keydown',()=>acted=true,true);
+const SAY={hit:'Hit!',stand:'Stand!',double:'Double down!',split:'Split!',natural:'Blackjack!',bust:'Bust!'};
+function shout(move){if(!sOn||!acted||!('speechSynthesis' in window)||!SAY[move])return;clearTimeout(shoutT);speechSynthesis.cancel();
+ shoutT=setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(SAY[move]);u.lang='en-US';u.rate=1.05;u.pitch=1.15;u.volume=1;
+  const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));const pick=v.find(x=>/Google US English|Samantha|Aria|Jenny|Daniel/i.test(x.name))||v[0];if(pick)u.voice=pick;
+  if(M.bus&&M.timer){const c=AC,g=M.bus.gain;g.cancelScheduledValues(c.currentTime);g.setValueAtTime(g.value,c.currentTime);g.linearRampToValueAtTime(.18,c.currentTime+.15);
+   u.onend=u.onerror=()=>{if(M.timer){g.cancelScheduledValues(AC.currentTime);g.setValueAtTime(g.value,AC.currentTime);g.linearRampToValueAtTime(.55,AC.currentTime+.6)}}}
+  speechSynthesis.speak(u)}catch(e){}},650)}
 /* count-up */
 function countUp(root){const els=root.querySelectorAll('[data-to]');if(!els.length)return;
  const fmt=(f,x)=>f==='m'?money(x):pct(x);
@@ -405,7 +415,7 @@ function countUp(root){const els=root.querySelectorAll('[data-to]');if(!els.leng
  requestAnimationFrame(step)}
 /* verdict effects */
 let lastMove=null;
-function fx(move){const o=$('out');countUp(o);const big=o.querySelector('.big');
+function fx(move){const o=$('out');countUp(o);shout(move);const big=o.querySelector('.big');
  if(move!==lastMove&&big&&!RM()){big.classList.remove('pop');void big.offsetWidth;big.classList.add('pop')}
  if(move!==lastMove){if(move==='natural'){snd('natural');chips(big)}else if(move==='bust')snd('bust');else if(lastMove!==null)snd('chime')}
  lastMove=move}
@@ -448,7 +458,7 @@ function render(r){
 function update(){
  drawRows();lastK=null;save();drawShoe();
  const d=st.spots.dealer||[],y=st.spots.you||[];
- if(!d.length||y.length<2){$('out').innerHTML=`<small class="sub">Waiting for cards</small><div class="big wait">${!d.length?'Add the dealer\'s card':'Add your 2 cards'}</div><p class="sub">The hit / stand / double / split advice appears here as soon as the dealer's up card and your first two cards are in.</p>`;mbar(null);return}
+ if(!d.length||y.length<2){$('out').innerHTML=`<small class="sub">Waiting for cards</small><div class="big wait">${!d.length?'Add the dealer\'s card':'Add your 2 cards'}</div><p class="sub">The hit / stand / double / split advice appears here as soon as the dealer's up card and your first two cards are in.</p>`;mbar(null);clearTimeout(shoutT);return}
  const seen=[];for(const [k,cs] of Object.entries(st.spots))if(k!=='dealer'&&k!=='you')seen.push(...cs.map(VAL));
  qid++;$('out').classList.add('busy');$('calc').classList.add('on');
  const msg={id:qid,decks:st.decks,up:VAL(d[0]),mine:y.map(VAL),seen,h17:st.h17,das:st.das};
