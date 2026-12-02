@@ -304,7 +304,7 @@ function drawRows(){
 $('rows').addEventListener('click',e=>{const row=e.target.closest('.row');if(!row)return;const k=row.dataset.k;const c=e.target.closest('.card');
  if(c){(st.spots[k]||[]).splice(+c.dataset.i,1);snd('swish')}st.active=k;update()});
 $('rows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();st.active=e.target.dataset.k;update()}});
-function add(r){const k=st.active;lastK=k;snd('card');st.spots[k]=st.spots[k]||[];if(k==='dealer')st.spots[k]=[r];else st.spots[k].push(r);
+function add(r){const k=st.active;lastK=k;snd('shuffle');st.spots[k]=st.spots[k]||[];if(k==='dealer')st.spots[k]=[r];else st.spots[k].push(r);
  const order=spots().map(x=>x[0]).filter(x=>x!=='seen');const i=order.indexOf(k);
  if(k==='dealer'||(st.spots[k].length===2&&k!=='seen')){const nx=order.slice(i+1).find(x=>(st.spots[x]||[]).length<2);if(nx)st.active=nx;else if(k!=='you')st.active='you'}
  update()}
@@ -330,10 +330,17 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let AC=null,sOn=true;try{sOn=localStorage.getItem('bjsound')!=='0'}catch(e){}
 const SPK='<path d="M11 5 6 9H2v6h4l5 4V5z"/>',SON=SPK+'<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',SOFF=SPK+'<path d="m22 9-6 6M16 9l6 6"/>';
 function paintSnd(){$('sicon').innerHTML=sOn?SON:SOFF;$('slbl').textContent=sOn?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sOn)}
-$('snd').onclick=()=>{sOn=!sOn;try{localStorage.setItem('bjsound',sOn?'1':'0')}catch(e){}paintSnd();if(sOn){snd('card')}};paintSnd();
+$('snd').onclick=()=>{sOn=!sOn;try{localStorage.setItem('bjsound',sOn?'1':'0')}catch(e){}paintSnd();if(sOn){snd('knock')}};paintSnd();
+function riff(t,f,vol,len){const c=AC,L=len||.028,b=c.createBuffer(1,Math.max(1,c.sampleRate*L|0),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5);
+ const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1.2;g.gain.value=vol;s.connect(bp).connect(g).connect(c.destination);s.start(t)}
+function knock(t,v){v=v||1;const c=AC,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(85,t+.07);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6*v,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.13);
+ const L=.04,b=c.createBuffer(1,c.sampleRate*L|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);
+ const s=c.createBufferSource(),bp=c.createBiquadFilter(),g2=c.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=950;bp.Q.value=2;g2.gain.value=.5*v;s.connect(bp).connect(g2).connect(c.destination);s.start(t)}
 function snd(t){if(!sOn)return;try{ac();const n=AC.currentTime;
  if(t==='click'){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(1500,n);o.frequency.exponentialRampToValueAtTime(700,n+.05);g.gain.setValueAtTime(.22,n);g.gain.exponentialRampToValueAtTime(.001,n+.06);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+.07);return}
- if(t==='shuffle'){for(let i=0;i<9;i++)setTimeout(()=>snd('tick'),i*38);return}
+ if(t==='shuffle'){let at=n;for(let i=0;i<14;i++){const g=.034-i*.0013+Math.random()*.006;at+=g;riff(at,2600+Math.random()*1400,.22+Math.random()*.12)}riff(at+.05,700,.35,.09);return}
+ if(t==='knock'){knock(n);knock(n+.115,.8);return}
  if(t==='card'||t==='tick'||t==='swish'){const len=t==='swish'?.14:t==='tick'?.03:.05,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(t==='swish'?Math.sin(Math.PI*i/d.length):Math.pow(1-i/d.length,3));
   const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=t==='swish'?1200:t==='tick'?3200:2400;f.Q.value=.8;g.gain.value=t==='swish'?.35:t==='tick'?.3:.5;src.connect(f).connect(g).connect(AC.destination);src.start(n)}
  else{const notes=t==='natural'?[659,784,988,1319]:t==='bust'?[330,262]:[523,784];notes.forEach((hz,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t==='bust'?'triangle':'sine';o.frequency.value=hz;
@@ -344,7 +351,7 @@ function snd(t){if(!sOn)return;try{ac();const n=AC.currentTime;
 let lastClick=0;
 function clickSnd(e){const t=e.target.closest('button,select,input,label,a,.row,[role=button]');if(!t)return;
  if(t.closest('#pad,#undo,#clr,#new,#snd,#mus')||e.target.closest('.card'))return;
- const now=performance.now();if(now-lastClick<60)return;lastClick=now;snd('click')}
+ const now=performance.now();if(now-lastClick<60)return;lastClick=now;snd('knock')}
 document.addEventListener('click',clickSnd,true);
 document.addEventListener('pointerdown',e=>{if(e.target.tagName==='SELECT')clickSnd(e)},true);
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')clickSnd(e)},true);
@@ -381,7 +388,7 @@ function musStart(){if(M.timer||!mOn)return;try{const c=ac(),bus=musBus();M.next
  bus.gain.cancelScheduledValues(c.currentTime);bus.gain.setValueAtTime(bus.gain.value,c.currentTime);bus.gain.linearRampToValueAtTime(.55,c.currentTime+1.2);
  M.timer=setInterval(schedule,90);schedule();paintMus()}catch(e){}}
 function musStop(){if(!M.timer)return;clearInterval(M.timer);M.timer=null;const g=M.bus,c=AC;g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+.4);paintMus()}
-$('mus').onclick=()=>{mOn=!mOn;try{localStorage.setItem('bjmusic',mOn?'1':'0')}catch(e){}if(mOn)musStart();else musStop();paintMus();snd('click')};
+$('mus').onclick=()=>{mOn=!mOn;try{localStorage.setItem('bjmusic',mOn?'1':'0')}catch(e){}if(mOn)musStart();else musStop();paintMus();snd('knock')};
 // browsers only allow audio after the first tap or key press
 const kick=()=>{if(mOn)musStart();removeEventListener('pointerdown',kick,true);removeEventListener('keydown',kick,true)};
 addEventListener('pointerdown',kick,true);addEventListener('keydown',kick,true);
