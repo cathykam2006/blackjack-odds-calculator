@@ -27,8 +27,10 @@ body{margin:0;background:var(--bg);background-image:radial-gradient(900px 420px 
 .theme{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;box-shadow:var(--sh-panel);transition:transform var(--fast)}
 .theme:active{transform:scale(.97)}.theme:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .theme svg{width:18px;height:18px;flex:none}
-#snd[aria-pressed=true]{border-color:var(--gold)}
-@media(max-width:600px){.hbtns{top:20px}.theme{padding:0 12px}.theme .lbl{display:none}}
+#snd[aria-pressed=true],#mus[aria-pressed=true]{border-color:var(--gold)}
+#mus.playing svg{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2px) rotate(-6deg)}}
+@media(max-width:600px){.hbtns{position:static;justify-content:flex-end;margin:-12px 0 8px}.theme{padding:0 12px}.theme .lbl{display:none}}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
 .eyebrow svg{width:22px;height:22px;flex:none}
 h1{font:700 clamp(34px,4.6vw,52px)/1.02 "Barlow Condensed",sans-serif;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
@@ -174,7 +176,7 @@ kbd{font:600 12px Inter,sans-serif;background:#ffffff1f;border:1px solid #ffffff
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card:hover,.pad button:hover{transform:none}}
 </style></head><body>
-<header class="top"><div class="hbtns"><button class="theme" id="snd" type="button" aria-pressed="true" aria-label="Sound effects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="sicon"></svg><span class="lbl" id="slbl">Sound on</span></button><button class="theme" id="theme" type="button" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" id="ticon"></svg><span class="lbl" id="tlbl">Light mode</span></button></div><div class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#c8102e"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="4.1 4.1"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.4" fill="#c8102e"/></svg>Exact odds, card by card</div><h1>Blackjack odds calculator</h1>
+<header class="top"><div class="hbtns"><button class="theme" id="mus" type="button" aria-pressed="true" aria-label="Background music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="micon"></svg><span class="lbl" id="mlbl">Music on</span></button><button class="theme" id="snd" type="button" aria-pressed="true" aria-label="Sound effects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="sicon"></svg><span class="lbl" id="slbl">Sound on</span></button><button class="theme" id="theme" type="button" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" id="ticon"></svg><span class="lbl" id="tlbl">Light mode</span></button></div><div class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#c8102e"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="4.1 4.1"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.4" fill="#c8102e"/></svg>Exact odds, card by card</div><h1>Blackjack odds calculator</h1>
 <p>Enter the dealer's up card, your hand and the cards you can see at other seats. It works out the exact odds of every move, taking out every card already on the table.</p></header>
 <main class="wrap">
 <section class="table" aria-label="Table">
@@ -329,13 +331,62 @@ let AC=null,sOn=true;try{sOn=localStorage.getItem('bjsound')!=='0'}catch(e){}
 const SPK='<path d="M11 5 6 9H2v6h4l5 4V5z"/>',SON=SPK+'<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',SOFF=SPK+'<path d="m22 9-6 6M16 9l6 6"/>';
 function paintSnd(){$('sicon').innerHTML=sOn?SON:SOFF;$('slbl').textContent=sOn?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sOn)}
 $('snd').onclick=()=>{sOn=!sOn;try{localStorage.setItem('bjsound',sOn?'1':'0')}catch(e){}paintSnd();if(sOn){snd('card')}};paintSnd();
-function snd(t){if(!sOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const n=AC.currentTime;
+function snd(t){if(!sOn)return;try{ac();const n=AC.currentTime;
+ if(t==='click'){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(1500,n);o.frequency.exponentialRampToValueAtTime(700,n+.05);g.gain.setValueAtTime(.22,n);g.gain.exponentialRampToValueAtTime(.001,n+.06);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+.07);return}
  if(t==='shuffle'){for(let i=0;i<9;i++)setTimeout(()=>snd('tick'),i*38);return}
  if(t==='card'||t==='tick'||t==='swish'){const len=t==='swish'?.14:t==='tick'?.03:.05,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(t==='swish'?Math.sin(Math.PI*i/d.length):Math.pow(1-i/d.length,3));
   const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=t==='swish'?1200:t==='tick'?3200:2400;f.Q.value=.8;g.gain.value=t==='swish'?.35:t==='tick'?.3:.5;src.connect(f).connect(g).connect(AC.destination);src.start(n)}
  else{const notes=t==='natural'?[659,784,988,1319]:t==='bust'?[330,262]:[523,784];notes.forEach((hz,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t==='bust'?'triangle':'sine';o.frequency.value=hz;
   const s0=n+i*.09;g.gain.setValueAtTime(0,s0);g.gain.linearRampToValueAtTime(.18,s0+.015);g.gain.exponentialRampToValueAtTime(.001,s0+.35);o.connect(g).connect(AC.destination);o.start(s0);o.stop(s0+.4)})}
 }catch(e){}}
+
+/* every click makes a sound (controls with their own sound are skipped) */
+let lastClick=0;
+function clickSnd(e){const t=e.target.closest('button,select,input,label,a,.row,[role=button]');if(!t)return;
+ if(t.closest('#pad,#undo,#clr,#new,#snd,#mus')||e.target.closest('.card'))return;
+ const now=performance.now();if(now-lastClick<60)return;lastClick=now;snd('click')}
+document.addEventListener('click',clickSnd,true);
+document.addEventListener('pointerdown',e=>{if(e.target.tagName==='SELECT')clickSnd(e)},true);
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')clickSnd(e)},true);
+/* casino lounge background music, composed live with Web Audio */
+let mOn=true;try{mOn=localStorage.getItem('bjmusic')!=='0'}catch(e){}
+const NOTE='<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
+function paintMus(){$('micon').innerHTML=mOn?NOTE:NOTE+'<path d="M3 3l18 18"/>';$('mlbl').textContent=mOn?'Music on':'Music off';$('mus').setAttribute('aria-pressed',mOn);$('mus').classList.toggle('playing',mOn&&!!M.timer)}
+const M={timer:null,bus:null,next:0,step:0};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+// I–vi–ii–V in F: Fmaj9, Dm9, Gm9, C13 (piano voicings + bass root)
+const PROG=[{v:[57,60,64,67],r:41},{v:[57,60,64,65],r:38},{v:[57,58,62,65],r:43},{v:[57,58,62,64],r:36},
+            {v:[57,60,64,67],r:41},{v:[54,57,60,63],r:38},{v:[53,57,58,62],r:43},{v:[52,57,58,62],r:36}];
+const PENTA=[65,67,69,72,74,77,79,81];
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function musBus(){if(M.bus)return M.bus;const c=ac(),g=c.createGain(),lp=c.createBiquadFilter(),dl=c.createDelay(),fb=c.createGain(),wet=c.createGain();
+ g.gain.value=0;lp.type='lowpass';lp.frequency.value=5200;dl.delayTime.value=.31;fb.gain.value=.28;wet.gain.value=.22;
+ g.connect(lp).connect(c.destination);lp.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(c.destination);M.bus=g;return g}
+function tone(f,t,dur,vol,type,bus){const c=AC,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain();o.type=type||'sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.18;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);o2.connect(g2).connect(g);g.connect(bus);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}
+function hat(t,vol,bus){const c=AC,len=.09,b=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
+ const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=6500;g.gain.value=vol;s.connect(f).connect(g).connect(bus);s.start(t)}
+const BPM=96,BEAT=60/BPM,SW=2/3;
+function schedule(){const bus=M.bus;while(M.next<AC.currentTime+.35){const st=M.step,bar=Math.floor(st/8)%PROG.length,e8=st%8,beat=Math.floor(e8/2),off=e8%2;
+  const t=M.next,ch=PROG[bar],nx=PROG[(bar+1)%PROG.length];
+  if(!off){ // walking bass on every beat
+   const walk=[ch.r,ch.r+(beat===1?7:4),ch.r+7,nx.r+(nx.r>ch.r?-1:1)];tone(hz(walk[beat]),t,BEAT*.95,.32,'triangle',bus);
+   if(beat===1||beat===3)hat(t,.16,bus);
+   if(beat===0){ch.v.forEach((m,i)=>tone(hz(m),t+i*.012,BEAT*1.6,.07,'sine',bus))}}
+  else{hat(t,.07,bus);if(beat===1&&Math.random()<.7)ch.v.forEach(m=>tone(hz(m),t,BEAT*.7,.045,'sine',bus));
+   if(Math.random()<.32){const m=PENTA[Math.floor(Math.random()*PENTA.length)];tone(hz(m),t,1.1,.06,'sine',bus)}}
+  if(!off&&Math.random()<.18){const m=PENTA[Math.floor(Math.random()*PENTA.length)];tone(hz(m),t,1.2,.055,'sine',bus)}
+  M.next+=off?BEAT*(1-SW):BEAT*SW;M.step++}}
+function musStart(){if(M.timer||!mOn)return;try{const c=ac(),bus=musBus();M.next=c.currentTime+.08;M.step=0;
+ bus.gain.cancelScheduledValues(c.currentTime);bus.gain.setValueAtTime(bus.gain.value,c.currentTime);bus.gain.linearRampToValueAtTime(.55,c.currentTime+1.2);
+ M.timer=setInterval(schedule,90);schedule();paintMus()}catch(e){}}
+function musStop(){if(!M.timer)return;clearInterval(M.timer);M.timer=null;const g=M.bus,c=AC;g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+.4);paintMus()}
+$('mus').onclick=()=>{mOn=!mOn;try{localStorage.setItem('bjmusic',mOn?'1':'0')}catch(e){}if(mOn)musStart();else musStop();paintMus();snd('click')};
+// browsers only allow audio after the first tap or key press
+const kick=()=>{if(mOn)musStart();removeEventListener('pointerdown',kick,true);removeEventListener('keydown',kick,true)};
+addEventListener('pointerdown',kick,true);addEventListener('keydown',kick,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)musStop();else if(mOn&&AC)musStart()});
+paintMus();
 /* count-up */
 function countUp(root){const els=root.querySelectorAll('[data-to]');if(!els.length)return;
  const fmt=(f,x)=>f==='m'?money(x):pct(x);
